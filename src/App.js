@@ -4,64 +4,96 @@ import './App.css';
 const BACKEND_BASE_URL = process.env.REACT_APP_BACKEND_URL;
 
 export default function App() {
-  const [userInput, setUserInput] = useState('');
   const [x, setX] = useState('');
-  const [fib, setFib] = useState(null);
-  const [fact, setFact] = useState(null);
-  const [error, setError] = useState(null);
+  const [y, setY] = useState('');
+  
+  // 결과 상태
+  const [sum, setSum] = useState(null);
+  const [prod, setProd] = useState(null);
+  const [status, setStatus] = useState(null);
+  
+  // 오류/로딩 상태
+  const [message, setMessage] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const calculate = async () => {
-    if (userInput === '' || isNaN(userInput) || userInput < 0) {
-      setError('Please enter a valid nonnegative integer.');
+  const handleSubmit = async (e) => {
+    e.preventDefault(); // 폼 기본 제출 동작 방지
+    setIsLoading(true);
+    setMessage('');
+    setSum(null);
+    setProd(null);
+    setStatus(null);
+    if (!BACKEND_BASE_URL) {
+      setMessage("Error: REACT_APP_BACKEND_BASE_URL is not set.");
+      setIsLoading(false);
       return;
     }
 
-    setError(null);
-    setFib(null);
-    setFact(null);
-
     try {
-      const [fibRes, factRes] = await Promise.all([
-        fetch(`${BACKEND_BASE_URL}/fib?x=${userInput}`),
-        fetch(`${BACKEND_BASE_URL}/fact?x=${userInput}`)
-      ]);
+      const response = await fetch(BACKEND_BASE_URL + '/cas3135-2023122004-sum_and_product' + '?x=' + x + '&y=' + y, 
+        {
+        method: 'GET'
+        });
+      setStatus(response.status);
+      const data = await response.json();
+      console.log(data);
+      if (data.type === 'success') {
+        setSum(data.sum);
+        setProd(data.prod);
+      } else {
+        // data.type === 'error'
+        setMessage(data.message);
+      }
 
-      const fibData = await fibRes.json();
-      const factData = await factRes.json();
-
-      if (fibData.type === 'success') setFib(fibData.result);
-      else setError('Failed to fetch Fibonacci result.');
-
-      if (factData.type === 'success') setFact(factData.result);
-      else setError('Failed to fetch factorial result.');
-
-      setX(userInput);
-
-    } catch (err) {
-      setError('Server error occurred.');
+    } catch (error) {
+      console.error("Error calling API:", error);
+      setMessage("Failed to connect to the backend API.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
-    <div>
-      <h2>Calculate Fibonacci and Factorial</h2>
-      <input
-        type="number"
-        value={userInput}
-        min="0"
-        placeholder="Enter a number"
-        onChange={e => setUserInput(e.target.value)}
-      />
-      <br />
-      <button onClick={calculate} >
-        Calculate
-      </button>
+    <div className="App">
+      <header className="App-header">
+        <h2>CAS3135-2023122004 김동욱</h2>
+        <h1>Calculate Sum and Product</h1>
+        <form onSubmit={handleSubmit}>
+          <div>
+              <input
+                value={x}
+                onChange={(e) => setX(e.target.value)}
+                placeholder="Enter a number for X"
+              />
+          </div>
+          <div>
+              <input 
+                value={y}
+                onChange={(e) => setY(e.target.value)}
+                placeholder="Enter a number for Y"
+              />
+          </div>
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? 'Calculating...' : 'Calculate'}
+          </button>
+        </form>
 
-      <div className="calcResult">
-        {error && <p style={{ color: 'red' }}>{error}</p>}
-        {fib !== null && <p>fib({x}) = <strong>{fib}</strong></p>}
-        {fact !== null && <p>fact({x}) = <strong>{fact}</strong></p>}
-      </div>
+        {/* 결과 표시 영역 */}
+        <div className="results">
+          {status !== null && (
+            <p>Status: {status}</p>
+          )}
+          {message && (
+            <p className="error">Error: {message}</p>
+          )}
+          {sum !== null && prod !== null && (
+            <div>
+              <p>Sum (x + y): {sum}</p>
+              <p>Product (x * y): {prod}</p>
+            </div>
+          )}
+        </div>
+      </header>
     </div>
   );
 }

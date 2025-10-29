@@ -1,0 +1,78 @@
+[
+  {
+    "comment": "Test 1: Success_PositiveIntegers (성공: 양의 정수)",
+    "httpMethod": "GET",
+    "path": "/calculate",
+    "queryStringParameters": {
+      "x": "5",
+      "y": "3"
+    },
+    "headers": { "Host": "localhost", "X-Forwarded-Proto": "http" }
+  },
+  {
+    "comment": "Test 2: Success_NegativeAndDecimal (성공: 음수와 소수)",
+    "httpMethod": "GET",
+    "path": "/calculate",
+    "queryStringParameters": {
+      "x": "-10.5",
+      "y": "2"
+    },
+    "headers": { "Host": "localhost", "X-Forwarded-Proto": "http" }
+  },
+  {
+    "comment": "Test 3: Success_WithZero (성공: 0 포함)",
+    "httpMethod": "GET",
+    "path": "/calculate",
+    "queryStringParameters": {
+      "x": "100",
+      "y": "0"
+    },
+    "headers": { "Host": "localhost", "X-Forwarded-Proto": "http" }
+  },
+  {
+    "comment": "Test 4: Error_X_is_NotANumber (오류: x가 숫자가 아님)",
+    "httpMethod": "GET",
+    "path": "/calculate",
+    "queryStringParameters": {
+      "x": "abc",
+      "y": "10"
+    },
+    "headers": { "Host": "localhost", "X-Forwarded-Proto": "http" }
+  },
+  {
+    "comment": "Test 5: Error_Y_is_NotANumber (오류: y가 숫자가 아님)",
+    "httpMethod": "GET",
+    "path": "/calculate",
+    "queryStringParameters": {
+      "x": "10",
+      "y": "xyz"
+    },
+    "headers": { "Host": "localhost", "X-Forwarded-Proto": "http" }
+  },
+  {
+    "comment": "Test 6: Error_Y_is_Missing (오류: y가 누락됨)",
+    "httpMethod": "GET",
+    "path": "/calculate",
+    "queryStringParameters": {
+      "x": "10"
+    },
+    "headers": { "Host": "localhost", "X-Forwarded-Proto": "http" }
+  },
+  {
+    "comment": "Test 7: Error_X_is_EmptyString (오류: x가 빈 문자열)",
+    "httpMethod": "GET",
+    "path": "/calculate",
+    "queryStringParameters": {
+      "x": "",
+      "y": "5"
+    },
+    "headers": { "Host": "localhost", "X-Forwarded-Proto": "http" }
+  },
+  {
+    "comment": "Test 8: Edge_Both_Missing (엣지: 둘 다 누락)",
+    "httpMethod": "GET",
+    "path": "/calculate",
+    "queryStringParameters": null,
+    "headers": { "Host": "localhost", "X-Forwarded-Proto": "http" }
+  }
+]
